@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -103,11 +104,11 @@ func getMigrationJarFile() (string, error) {
 
 	files, err := findFile(dir)
 
-	if len(files) != 1 {
-		return "", errors.New("Should've found only 1 jar files, however, found: " + strconv.Itoa(len(files)))
+	if len(files) == 0 {
+		return "", errors.New("No migration jar file found in " + dir)
 	}
 
-	file := files[0]
+	file := files[len(files)-1]
 	return file, err
 }
 
@@ -180,5 +181,10 @@ func findFile(root string) ([]string, error) {
 		}
 		return nil
 	})
+	
+	// When upgrading the plugin, old jars may not be deleted
+	// Sort to make sure highest version is used
+    // Sort files by name
+    slices.Sort(files)
 	return files, err
 }
